@@ -18,11 +18,28 @@ function validate(f) {
   return e
 }
 
-// ЗАГЛУШКА: позже — POST в Supabase Edge Function `submit-order`.
+const FUNCTIONS_URL = import.meta.env.VITE_SUPABASE_URL && `${import.meta.env.VITE_SUPABASE_URL}/functions/v1`
+
+// POST в Edge Function `submit-order` (SPEC.md §6.1). Цены сервер пересчитывает сам.
+// Ключ только в заголовке apikey: publishable-ключ — не JWT, в Authorization его не кладём.
+// Без VITE_SUPABASE_* — демо-режим с фейковым номером заказа.
 async function submitOrder(payload) {
-  await new Promise((r) => setTimeout(r, 900))
-  console.info('[demo] order payload', payload)
-  return { order_id: crypto.randomUUID() }
+  if (!FUNCTIONS_URL) {
+    await new Promise((r) => setTimeout(r, 900))
+    return { order_id: crypto.randomUUID() }
+  }
+  const res = await fetch(`${FUNCTIONS_URL}/submit-order`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', apikey: import.meta.env.VITE_SUPABASE_ANON_KEY },
+    body: JSON.stringify(payload),
+  })
+  const data = await res.json().catch(() => ({}))
+  if (!res.ok || !data.order_id) {
+    const err = new Error(data.error || `HTTP ${res.status}`)
+    err.code = data.error
+    throw err
+  }
+  return data
 }
 
 export default function Checkout() {
@@ -30,7 +47,7 @@ export default function Checkout() {
   const { valid, total } = useCartLines()
   const [form, setForm] = useState(EMPTY)
   const [errors, setErrors] = useState({})
-  const [status, setStatus] = useState('idle') // idle | sending | error
+  const [status, setStatus] = useState('idle') // idle | sending | error | unavailable
   const [orderId, setOrderId] = useState(null)
 
   const set = (k) => (e) => {
@@ -56,11 +73,12 @@ export default function Checkout() {
           comment: form.comment.trim() || null,
         },
         items: valid.map((l) => ({ product_id: l.product_id, size: l.size, qty: l.qty })),
+        website: form.website,
       })
       setOrderId(order_id)
       clear()
-    } catch {
-      setStatus('error')
+    } catch (err) {
+      setStatus(err.code === 'unavailable' ? 'unavailable' : 'error')
     }
   }
 
@@ -127,6 +145,11 @@ export default function Checkout() {
           />
           {status === 'error' && (
             <p className="error">Не вдалося надіслати замовлення. Перевірте з'єднання та спробуйте ще раз.</p>
+          )}
+          {status === 'unavailable' && (
+            <p className="error">
+              Деякі товари вже недоступні. <Link to="/cart">Перевірте кошик</Link> і спробуйте ще раз.
+            </p>
           )}
           <button className="btn btn--block" disabled={status === 'sending'}>
             {status === 'sending' ? 'Надсилаємо…' : 'Оформити замовлення'}

@@ -1,0 +1,7 @@
+# Настройки Edge Functions для Supabase CLI (`supabase functions deploy`).
+# Фронтенд вызывает функции с publishable-ключом — это не JWT, поэтому
+# встроенную проверку JWT отключаем; защита — валидация внутри функции.
+project_id = "xmcrvhmvmssmvplukwpq"
+
+[functions.submit-order]
+verify_jwt = false
