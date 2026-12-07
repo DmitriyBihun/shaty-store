@@ -23,7 +23,7 @@ There is no test framework set up.
 
 The spec targets Netlify + Supabase (products table, `submit-order` and `telegram-bot` Edge Functions), but **none of the backend exists yet**. Two seams are where it will plug in:
 
-- `src/data/products.js` — `fetchProducts()` returns hard-coded demo products (Unsplash images, ids like `demo-01`) shaped exactly like the `products` table in SPEC.md §8. Replace with a Supabase query (`is_active = true`, `created_at desc`), keeping the same row shape.
+- `src/data/products.js` — `fetchProducts()` queries Supabase `products` (`is_active = true`, `created_at desc`) via `src/lib/supabase.js` when `VITE_SUPABASE_URL`/`VITE_SUPABASE_ANON_KEY` are set (see `.env.example`); without them it falls back to hard-coded demo products (ids like `demo-01`). DB schema/RLS/storage bucket live in `supabase/migrations/`, demo rows in `supabase/seed.sql`.
 - `src/pages/Checkout.jsx` — `submitOrder()` is a fake delay that returns a random UUID. Replace with a POST of `{ customer, items: [{product_id, size, qty}] }` to the `submit-order` Edge Function. The server must recompute prices; never trust client prices.
 
 `src/config.js` holds store contact info, delivery text, hero image and the category list — all marked `TODO` placeholders awaiting customer data (SPEC.md §13). Category ids (`pants, shorts, jackets, tshirts, hats, longsleeves`) must match DB values.

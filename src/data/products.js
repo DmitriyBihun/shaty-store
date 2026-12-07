@@ -1,5 +1,7 @@
 // Демо-товары в формате таблицы `products` (SPEC.md, раздел 8).
-// Позже заменим на загрузку из Supabase.
+// Используются, пока не заданы VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY.
+import { supabase } from '../lib/supabase'
+
 const u = (id, w = 900) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=75`
 
 const raw = [
@@ -91,7 +93,25 @@ export const PRODUCTS = raw.map((p, i) => ({
   created_at: new Date(Date.now() - i * 86400000).toISOString(),
 }))
 
-// Имитация запроса к API (позже: supabase.from('products').select()...)
+const COLUMNS = 'id, title, description, price, discount_price, sizes, category, main_image_url, gallery_urls, is_active, created_at'
+
+// Каталог: только активные товары, новые сверху (SPEC.md §4.1).
+// Если Supabase не настроен (нет VITE_SUPABASE_*), отдаём демо-товары.
 export async function fetchProducts() {
-  return PRODUCTS.filter((p) => p.is_active).sort((a, b) => b.created_at.localeCompare(a.created_at))
+  if (!supabase) {
+    return PRODUCTS.filter((p) => p.is_active).sort((a, b) => b.created_at.localeCompare(a.created_at))
+  }
+  const { data, error } = await supabase
+    .from('products')
+    .select(COLUMNS)
+    .eq('is_active', true)
+    .order('created_at', { ascending: false })
+  if (error) throw error
+  // numeric может прийти строкой — приводим к числам
+  return data.map((p) => ({
+    ...p,
+    price: Number(p.price),
+    discount_price: p.discount_price == null ? null : Number(p.discount_price),
+    gallery_urls: p.gallery_urls?.length ? p.gallery_urls : [p.main_image_url],
+  }))
 }
