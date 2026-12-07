@@ -60,6 +60,13 @@ create policy "Public can read active products"
 
 -- orders и bot_sessions: политик нет → anon/authenticated не имеют доступа.
 
+-- ─── Права Data API ─────────────────────────────────────────────────────────
+-- Проект создан с выключенным «Grant API access to new tables automatically»,
+-- поэтому доступ выдаём явно: anon/authenticated — только чтение products.
+revoke all on public.products, public.orders, public.bot_sessions from anon, authenticated;
+grant select on public.products to anon, authenticated;
+grant all on public.products, public.orders, public.bot_sessions to service_role;
+
 -- ─── Storage: публичный бакет для фото товаров ─────────────────────────────
 -- Публичный бакет отдаёт файлы по публичному URL без политик.
 -- Запись — только service_role (политик на insert/update/delete для anon нет).
