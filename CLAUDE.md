@@ -1,0 +1,45 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Project
+
+Shaty.Store — a mobile-first clothing storefront SPA (React 19 + Vite, `react-router` v8, plain JS/JSX, no TypeScript). `SPEC.md` (in Russian) is the authoritative product spec: requirements, data model, order flow, Telegram bot FSM, security rules. Read the relevant section before implementing a feature.
+
+Language conventions: all **user-facing text is Ukrainian**; code comments and SPEC.md are Russian. Keep it that way.
+
+## Commands
+
+```
+npm run dev       # Vite dev server (.claude/launch.json config "shaty-dev" runs it on port 5173)
+npm run build     # production build to dist/
+npm run lint      # oxlint (config: .oxlintrc.json — react + oxc plugins)
+npm run preview   # serve the built dist/
+```
+
+There is no test framework set up.
+
+## Current state: frontend-only demo with stubs
+
+The spec targets Netlify + Supabase (products table, `submit-order` and `telegram-bot` Edge Functions), but **none of the backend exists yet**. Two seams are where it will plug in:
+
+- `src/data/products.js` — `fetchProducts()` returns hard-coded demo products (Unsplash images, ids like `demo-01`) shaped exactly like the `products` table in SPEC.md §8. Replace with a Supabase query (`is_active = true`, `created_at desc`), keeping the same row shape.
+- `src/pages/Checkout.jsx` — `submitOrder()` is a fake delay that returns a random UUID. Replace with a POST of `{ customer, items: [{product_id, size, qty}] }` to the `submit-order` Edge Function. The server must recompute prices; never trust client prices.
+
+`src/config.js` holds store contact info, delivery text, hero image and the category list — all marked `TODO` placeholders awaiting customer data (SPEC.md §13). Category ids (`pants, shorts, jackets, tshirts, hats, longsleeves`) must match DB values.
+
+Frontend env vars, when added, are limited to `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`; bot tokens/service-role keys belong only in Supabase secrets.
+
+## Architecture
+
+- `main.jsx`: `BrowserRouter` → `ProductsProvider` → `CartProvider` → `App`. Routes: `/`, `/cart`, `/checkout` (unknown paths render Home).
+- `ProductsContext` loads the catalog once and exposes `{ products, loading, error }`.
+- `CartContext` stores cart lines `{ product_id, size, qty }` in `localStorage` (key `shaty-cart-v1`). A cart line is product **+ size** — the same product in two sizes is two lines.
+- `lib/useCartLines.js` joins cart items with current products to compute price, availability (product still active and size still offered), line sums and total. Cart and Checkout use this — unavailable lines are shown but excluded from totals/orders. Use `effectivePrice()` (discount if set) rather than reading `price` directly.
+- Product modal is URL-driven: `/?product=<id>` (shareable links). `Home.jsx` reads/writes the `product` search param; category filter and search are local state, filtered client-side.
+- `lib/utils.js`: `normalizePhone()` implements the spec's Ukrainian phone rule (accepts `+380…`, `380…`, `0…`, stores `+380XXXXXXXXX`); the future Edge Function must apply the same validation.
+- Styling: single global stylesheet `src/index.css` with CSS variables in `:root` (palette/fonts are placeholders until the customer's brand book). Fonts (Manrope, Unbounded) load from Google Fonts in `index.html`. `src/assets/App.css` is not imported anywhere (template leftover).
+
+## Deployment
+
+Netlify: `netlify.toml` builds with `npm run build` and publishes `dist/`; `public/_redirects` (`/* /index.html 200`) provides SPA fallback routing.
