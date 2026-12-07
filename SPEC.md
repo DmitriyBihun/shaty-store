@@ -117,7 +117,8 @@
 ## 5. Админка — Telegram-бот (добавление товаров)
 
 ### 5.1. Доступ
-- Админ-команды доступны только `chat_id` из белого списка (секрет `ADMIN_CHAT_IDS`). Остальным бот отвечает, что доступ закрыт.
+- Используются **два отдельных бота**: бот товаров (этот раздел, токен `ADMIN_BOT_TOKEN`) и бот уведомлений о заказах (§6, токен `TELEGRAM_BOT_TOKEN`, только отправляет сообщения, без webhook).
+- Админ-команды доступны только `chat_id` из белого списка (секрет `ADMIN_CHAT_IDS`, через запятую) и только в личном чате. Остальным бот отвечает, что доступ закрыт.
 
 ### 5.2. Команды
 - `/start` — приветствие и список команд.
@@ -194,7 +195,7 @@ Supabase Edge Function `submit-order`
 | База данных | Supabase Free Tier (PostgreSQL) |
 | Хранилище фото | Supabase Storage, публичный бакет `product-images` |
 | Серверная логика | Supabase Edge Functions: `submit-order` (заказы), `telegram-bot` (webhook бота) |
-| Бот | Telegram Bot API, режим webhook → `telegram-bot`; состояние FSM в `bot_sessions` |
+| Боты | Бот товаров: Telegram Bot API, webhook → `telegram-bot` (`max_connections=1`), состояние FSM в `bot_sessions`. Бот заказов: только `sendMessage` из `submit-order` |
 
 ```
  Клиент ──► Netlify (React SPA) ──read──► Supabase `products` (anon, RLS)
@@ -207,7 +208,9 @@ Supabase Edge Function `submit-order`
 ```
 
 Переменные окружения фронтенда: только `VITE_SUPABASE_URL` и `VITE_SUPABASE_ANON_KEY`.
-Секреты Edge Functions: `TELEGRAM_BOT_TOKEN`, `ADMIN_CHAT_IDS`, `ORDER_NOTIFY_CHAT_ID`, `TELEGRAM_WEBHOOK_SECRET`.
+Секреты Edge Functions:
+- `submit-order` (бот заказов): `TELEGRAM_BOT_TOKEN`, `ORDER_NOTIFY_CHAT_ID`;
+- `telegram-bot` (бот товаров): `ADMIN_BOT_TOKEN`, `ADMIN_CHAT_IDS`, `TELEGRAM_WEBHOOK_SECRET`, необязательный `SITE_URL` (ссылка на товар после публикации).
 
 ---
 

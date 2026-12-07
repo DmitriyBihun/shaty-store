@@ -5,3 +5,7 @@ project_id = "xmcrvhmvmssmvplukwpq"
 
 [functions.submit-order]
 verify_jwt = false
+
+# Telegram не шлёт JWT; запросы проверяются по X-Telegram-Bot-Api-Secret-Token.
+[functions.telegram-bot]
+verify_jwt = false
