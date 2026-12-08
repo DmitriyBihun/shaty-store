@@ -30,7 +30,13 @@ export default function Cart() {
             <li key={`${l.product_id}-${l.size}`} className={`cart-item ${l.available ? '' : 'cart-item--off'}`}>
               <Img src={l.product?.main_image_url} alt={l.product?.title ?? 'Товар'} className="cart-item__img" />
               <div className="cart-item__info">
-                <strong>{l.product?.title ?? 'Товар недоступний'}</strong>
+                {l.product ? (
+                  <Link to={`/product/${l.product_id}`}>
+                    <strong>{l.product.title}</strong>
+                  </Link>
+                ) : (
+                  <strong>Товар недоступний</strong>
+                )}
                 <span className="muted small">Розмір: {l.size}</span>
                 {!l.available && <span className="error small">Товар більше недоступний</span>}
                 {l.available && <span className="muted small">{formatPrice(l.price)} / шт.</span>}

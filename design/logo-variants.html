@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Shaty.Store — варіанти логотипу</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --ink: #1a1a1a; --paper: #f6f4ef; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #e9e6df; font-family: Inter, system-ui, sans-serif; color: var(--ink); padding: 24px; }
+  h1 { font-weight: 500; font-size: 20px; margin: 0 0 24px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(520px, 100%), 1fr)); gap: 24px; }
+  .card { background: var(--paper); border-radius: 6px; overflow: hidden; }
+  .stage { display: flex; align-items: center; justify-content: center; padding: 48px 40px; }
+  .stage svg { width: 100%; height: auto; }
+  .stage.stacked { padding: 8px 40px 40px; }
+  .stage.stacked svg { width: 58%; }
+  .stage.dark { background: var(--ink); padding: 28px 40px; }
+  .stage.dark svg { width: 62%; }
+  .label { padding: 14px 20px; border-top: 1px solid #0001; font-size: 14px; display: flex; gap: 10px; }
+  .label b { font-weight: 600; white-space: nowrap; }
+  .label span { opacity: .6; }
+</style>
+</head>
+<body>
+<h1>Shaty.Store — варіанти логотипу</h1>
+<div class="grid" id="grid"></div>
+
+<script>
+// Монолинейные буквы «Shaty» (толстый штрих с круглыми концами);
+// «жидкий» эффект даёт gooey-фильтр (blur + порог альфы), который сливает
+// буквы с добавленными каплями/перемычками.
+const SW = 26; // толщина штриха
+
+const L = {
+  S: 'M96 58 C88 40 70 30 52 30 C27 30 10 45 10 68 C10 94 32 104 56 112 C82 121 102 132 102 162 C102 188 82 202 54 202 C32 202 14 192 6 174',
+  h: 'M140 30 V200 M140 136 C140 100 160 80 188 80 C218 80 232 100 232 132 V200',
+  a: 'M358 140 C358 104 340 80 316 80 C290 80 274 106 274 140 C274 174 290 200 316 200 C340 200 358 176 358 140 M360 80 V200',
+  t: 'M404 44 V172 C404 192 414 200 434 200 M380 86 H436',
+  y: 'M462 80 L502 190 M544 80 L492 236 C484 258 470 266 448 264',
+};
+
+const stroke = (d, w = SW) =>
+  `<path d="${d}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const dot = (cx, cy, r) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="currentColor"/>`;
+
+const gooey = (id, blur = 4) => `
+  <filter id="${id}" x="-20%" y="-40%" width="140%" height="180%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="${blur}" result="b"/>
+    <feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -11"/>
+  </filter>`;
+
+const base = (skip = []) => Object.entries(L).filter(([k]) => !skip.includes(k)).map(([, d]) => stroke(d)).join('');
+const DOT = dot(590, 188, 17); // точка, как у референса
+
+// --- Варианты знака ---
+const variants = [
+  {
+    name: '1 · Melt',
+    note: 'хвиля-перемичка по верху h-a-t, як «ere» на референсі',
+    blur: 5,
+    mark: () => base() +
+      stroke('M222 96 C236 72 254 92 272 80 C290 68 302 92 320 80 C338 68 350 92 368 84', 18) +
+      dot(380, 86, 16) + dot(438, 86, 15) +
+      dot(96, 58, 17) + dot(6, 174, 17) + dot(404, 44, 16) +
+      dot(140, 32, 16) + dot(140, 198, 16) + dot(232, 198, 16) + dot(448, 264, 16) + DOT,
+  },
+  {
+    name: '2 · Drip',
+    note: 'букви «стікають» — краплі під h і y',
+    blur: 4,
+    mark: () => base() +
+      stroke('M140 200 V226', 12) + dot(140, 232, 10) +
+      stroke('M232 200 V218', 10) + dot(232, 222, 8) +
+      stroke('M502 190 V206', 9) + dot(503, 210, 6) +
+      dot(448, 264, 16) + dot(96, 58, 16) + dot(6, 174, 16) + DOT,
+  },
+  {
+    name: '3 · Bubble',
+    note: 'спокійніший: лише «надуті» кінці штрихів і точка',
+    blur: 3.5,
+    mark: () => base() +
+      [[96, 58], [6, 174], [140, 32], [140, 198], [232, 198], [360, 198], [404, 46], [462, 80], [544, 80], [448, 264]]
+        .map(([x, y]) => dot(x, y, 17)).join('') +
+      dot(380, 86, 14) + dot(436, 86, 14) + DOT,
+  },
+  {
+    name: '4 · Fusion',
+    note: 'лігатури: перекладина t росте з a, низ t перетікає в y',
+    blur: 4.5,
+    mark: () => base(['t']) +
+      stroke('M404 44 V170 C404 192 418 200 440 198 C462 196 480 186 494 178') +
+      stroke('M360 96 C370 86 380 88 392 86 H440', 22) +
+      dot(96, 58, 17) + dot(6, 174, 17) + dot(404, 44, 16) + dot(442, 86, 15) +
+      dot(140, 32, 16) + dot(140, 198, 16) + dot(232, 198, 16) + dot(448, 264, 16) + DOT,
+  },
+];
+
+// --- Компоновки «Shaty» + «store» (Inter) ---
+// inline: store справа по базовой линии; stacked: STORE под знаком, с разрядкой
+let uid = 0;
+const lockup = (v, layout, color) => {
+  const id = `goo${uid++}`;
+  const mark = `<defs>${gooey(id, v.blur)}</defs><g filter="url(#${id})" style="color:${color}">${v.mark()}</g>`;
+  if (layout === 'inline') {
+    return `<svg viewBox="-14 10 980 280" xmlns="http://www.w3.org/2000/svg">${mark}
+      <text x="630" y="200" fill="${color}" font-family="Inter, sans-serif" font-weight="400"
+            font-size="120" letter-spacing="-3">store</text></svg>`;
+  }
+  return `<svg viewBox="-14 10 640 340" xmlns="http://www.w3.org/2000/svg">${mark}
+      <text x="606" y="335" text-anchor="end" fill="${color}" font-family="Inter, sans-serif" font-weight="500"
+            font-size="44" letter-spacing="26">STORE</text></svg>`;
+};
+
+const grid = document.getElementById('grid');
+variants.forEach((v) => {
+  grid.insertAdjacentHTML('beforeend', `
+    <div class="card">
+      <div class="stage">${lockup(v, 'inline', '#1a1a1a')}</div>
+      <div class="stage stacked">${lockup(v, 'stacked', '#1a1a1a')}</div>
+      <div class="stage dark">${lockup(v, 'inline', '#ffffff')}</div>
+      <div class="label"><b>${v.name}</b><span>${v.note}</span></div>
+    </div>`);
+});
+</script>
+</body>
+</html>

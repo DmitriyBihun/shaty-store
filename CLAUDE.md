@@ -33,13 +33,13 @@ Frontend env vars, when added, are limited to `VITE_SUPABASE_URL` and `VITE_SUPA
 
 ## Architecture
 
-- `main.jsx`: `BrowserRouter` → `ProductsProvider` → `CartProvider` → `App`. Routes: `/`, `/cart`, `/checkout` (unknown paths render Home).
-- `ProductsContext` loads the catalog once and exposes `{ products, loading, error }`.
+- `main.jsx`: `BrowserRouter` → `ProductsProvider` → `CartProvider` → `App`. Routes: `/`, `/product/:id`, `/cart`, `/checkout` (unknown paths render Home).
+- `ProductsContext` loads the catalog once and exposes `{ products, trending, loading, error, findProduct }`. `trending` (Home's "Trending Now" block) is simply the 5 newest products; the block is hidden while the catalog is empty.
 - `CartContext` stores cart lines `{ product_id, size, qty }` in `localStorage` (key `shaty-cart-v1`). A cart line is product **+ size** — the same product in two sizes is two lines.
 - `lib/useCartLines.js` joins cart items with current products to compute price, availability (product still active and size still offered), line sums and total. Cart and Checkout use this — unavailable lines are shown but excluded from totals/orders. Use `effectivePrice()` (discount if set) rather than reading `price` directly.
-- Product modal is URL-driven: `/?product=<id>` (shareable links). `Home.jsx` reads/writes the `product` search param; category filter and search are local state, filtered client-side.
+- Product page `pages/Product.jsx` at `/product/:id`: gallery, size + quantity picker, accordions (description, delivery from `STORE.delivery`, a size guide whose tables are hard-coded in that file per category). Legacy `/?product=<id>` links redirect there from `Home.jsx`. On Home, category filter and search are local state, filtered client-side.
 - `lib/utils.js`: `normalizePhone()` implements the spec's Ukrainian phone rule (accepts `+380…`, `380…`, `0…`, stores `+380XXXXXXXXX`); the future Edge Function must apply the same validation.
-- Styling: single global stylesheet `src/index.css` with CSS variables in `:root` (palette/fonts are placeholders until the customer's brand book). Fonts (Manrope, Unbounded) load from Google Fonts in `index.html`. `src/assets/App.css` is not imported anywhere (template leftover).
+- Styling: single global stylesheet `src/index.css` with CSS variables in `:root` (palette/fonts are placeholders until the customer's brand book). Fonts (Inter for body and headings, Pinyon Script for the hero title) load from Google Fonts in `index.html`. `src/assets/App.css` is not imported anywhere (template leftover).
 
 ## Deployment
 
