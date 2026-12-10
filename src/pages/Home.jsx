@@ -3,7 +3,8 @@ import { Link, Navigate, useLocation, useSearchParams } from 'react-router'
 import { CATEGORIES, STORE } from '../config'
 import { useProducts } from '../context/ProductsContext'
 import Img from '../components/Img'
-import logoUrl from '../assets/logo.svg'
+import HeroSlider from '../components/HeroSlider'
+import logoUrl from '../assets/new_logo.svg'
 import ProductCard from '../components/ProductCard'
 
 // Сколько карточек показываем сразу и добавляем по кнопке «Показати ще»
@@ -38,25 +39,16 @@ export default function Home() {
 
   return (
     <>
-      {/* HERO */}
-      <section className="hero">
-        <Img src={STORE.heroImage} alt="Shaty.Store — нова колекція" className="hero__img" loading="eager" />
-        <div className="hero__overlay" />
-        <div className="container hero__content">
-          <h1 className="hero__title" lang="en">
-            <span>The Art</span>
-            <span>of Style</span>
-          </h1>
-          <p className="hero__text">{STORE.slogan}. Оформлення за хвилину, без реєстрації.</p>
-          <button className="btn btn--light hero__cta" onClick={() => scrollToId('catalog')}>
-            До каталогу
-          </button>
-        </div>
-      </section>
+      {/* HERO — слайдер 01/02/03 */}
+      <HeroSlider
+        slides={STORE.heroSlides}
+        onNavigate={(id) => scrollToId(document.getElementById(id) ? id : 'catalog')}
+        onScrollDown={() => scrollToId('about')}
+      />
 
       {/* ABOUT */}
-      <section className="about container" aria-label="Про магазин">
-        <img src={logoUrl} alt="Shaty.Store" className="about__logo" width="135" height="36" />
+      <section className="about container" id="about" aria-label="Про магазин">
+        <img src={logoUrl} alt="Shaty.Store" className="about__logo" width="130" height="35" />
         <div className="about__text">
           <p>
             Shaty.Store народився з любові до одягу та віри в те, що стиль великих брендів має бути доступним кожному.
@@ -72,7 +64,7 @@ export default function Home() {
 
       {/* TRENDING NOW — последние товары из каталога; пока каталог пуст, блок скрыт */}
       {trending.length > 0 && (
-        <section className="trend" aria-labelledby="trend-title">
+        <section className="trend" id="collection" aria-labelledby="trend-title">
           <div className="container">
             <h2 className="section__title" id="trend-title">
               Trending Now

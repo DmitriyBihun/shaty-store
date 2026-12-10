@@ -1,4 +1,6 @@
-import heroImage from './assets/hero-main.jpg'
+import heroImg1 from './assets/heroImg_1.jpg'
+import heroImg2 from './assets/heroImg_2.jpg'
+import heroImg3 from './assets/heroImg_3.jpg'
 
 // Данные заказчика (SPEC.md, раздел 13). Поддомен — пока заглушка.
 export const STORE = {
@@ -19,7 +21,13 @@ export const STORE = {
     { title: 'Вартість доставки', text: 'За тарифами Нової Пошти.' },
     { title: 'Обмін', text: 'Є обмін — умови уточнюйте у менеджера.' },
   ],
-  heroImage,
+  // Слайды hero на главной (01, 02, 03).
+  // target — id секции на главной, к которой скроллит ссылка слайда.
+  heroSlides: [
+    { image: heroImg1, label: 'Shop Now', title: 'Нова колекція вже тут', target: 'catalog' },
+    { image: heroImg2, label: 'Collection', title: 'Те, що в тренді зараз', target: 'collection' },
+    { image: heroImg3, label: 'About Us', title: 'Стиль великих брендів для кожного', target: 'about' },
+  ],
 }
 
 export const CATEGORIES = [

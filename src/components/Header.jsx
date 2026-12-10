@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { useCart } from '../context/CartContext'
 import Logo from './Logo'
-import cartIcon from '../assets/shopping-cart.svg'
 
 // На главной шапка прозрачная поверх hero, пока страница не прокручена.
 function useOverHero() {
@@ -17,6 +16,7 @@ function useOverHero() {
   return pathname === '/' && atTop
 }
 
+// Шапка: лого · декоративные линии · «Кошик»
 export default function Header() {
   const { count } = useCart()
   const overHero = useOverHero()
@@ -26,17 +26,10 @@ export default function Header() {
         <Link to="/" className="header__logo" aria-label="Shaty.Store — на головну">
           <Logo light={overHero} />
         </Link>
-        <nav className="header__nav" aria-label="Розділи">
-          <Link to="/#catalog">Каталог</Link>
-          <Link to="/#delivery">Доставка</Link>
-        </nav>
-        <Link to="/cart" className="cart-btn" aria-label={`Кошик, позицій: ${count}`}>
-          <span
-            className="cart-btn__icon"
-            style={{ maskImage: `url("${cartIcon}")`, WebkitMaskImage: `url("${cartIcon}")` }}
-            aria-hidden="true"
-          />
-          {count > 0 && <span className="cart-btn__badge">{count}</span>}
+        <span className="header__decor" aria-hidden="true" />
+        <Link to="/cart" className="cart-link" aria-label={`Кошик, позицій: ${count}`}>
+          Кошик
+          {count > 0 && <sup className="cart-link__count">{count}</sup>}
         </Link>
       </div>
     </header>
