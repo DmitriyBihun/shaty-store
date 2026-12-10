@@ -5,6 +5,7 @@ import { useProducts } from '../context/ProductsContext'
 import Img from '../components/Img'
 import HeroSlider from '../components/HeroSlider'
 import logoUrl from '../assets/new_logo.svg'
+import InfoPoster from '../components/InfoPoster'
 import ProductCard from '../components/ProductCard'
 
 // Сколько карточек показываем сразу и добавляем по кнопке «Показати ще»
@@ -146,42 +147,8 @@ export default function Home() {
         )}
       </section>
 
-      {/* DELIVERY */}
-      <section className="section container" id="delivery">
-        <h2 className="section__title">Доставка та оплата</h2>
-
-        <ol className="delivery">
-          {STORE.delivery.map((d, i) => (
-            <li key={d.title} className="delivery__item">
-              <span className="delivery__num">{String(i + 1).padStart(2, '0')}</span>
-              <h3 className="delivery__title">{d.title}</h3>
-              <p className="delivery__text">{d.text}</p>
-            </li>
-          ))}
-        </ol>
-
-        <div className="contacts">
-          <div className="contacts__cell">
-            <span className="contacts__label">Телефон</span>
-            <a className="contacts__value" href={STORE.phoneHref}>
-              {STORE.phone}
-            </a>
-          </div>
-          <div className="contacts__cell">
-            <span className="contacts__label">Instagram</span>
-            <a className="contacts__value" href={STORE.instagram} target="_blank" rel="noreferrer">
-              {STORE.instagramHandle} ↗
-            </a>
-          </div>
-          <div className="contacts__cell">
-            <span className="contacts__label">Офлайн-магазин</span>
-            <span className="contacts__value">
-              {STORE.city}, {STORE.address}
-            </span>
-            <span className="muted small">{STORE.hours}</span>
-          </div>
-        </div>
-      </section>
+      {/* DELIVERY + CONTACTS — единый типографский блок */}
+      <InfoPoster />
     </>
   )
 }

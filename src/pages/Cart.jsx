@@ -31,11 +31,11 @@ export default function Cart() {
               <Img src={l.product?.main_image_url} alt={l.product?.title ?? 'Товар'} className="cart-item__img" />
               <div className="cart-item__info">
                 {l.product ? (
-                  <Link to={`/product/${l.product_id}`}>
-                    <strong>{l.product.title}</strong>
+                  <Link to={`/product/${l.product_id}`} className="cart-item__title">
+                    {l.product.title}
                   </Link>
                 ) : (
-                  <strong>Товар недоступний</strong>
+                  <span className="cart-item__title">Товар недоступний</span>
                 )}
                 <span className="muted small">Розмір: {l.size}</span>
                 {!l.available && <span className="error small">Товар більше недоступний</span>}

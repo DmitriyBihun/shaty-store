@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { useCart } from '../context/CartContext'
 import { useCartLines } from '../lib/useCartLines'
+import Breadcrumbs from '../components/Breadcrumbs'
+import Img from '../components/Img'
 import { formatPrice, isEmail, normalizePhone } from '../lib/utils'
 
 const EMPTY = { name: '', phone: '', email: '', city: '', branch: '', comment: '', website: '' }
@@ -122,7 +124,14 @@ export default function Checkout() {
   )
 
   return (
-    <section className="section container">
+    <section className="section section--crumbs container">
+      <Breadcrumbs
+        items={[
+          { label: 'Каталог', to: '/#catalog' },
+          { label: 'Кошик', to: '/cart' },
+          { label: 'Оформлення замовлення' },
+        ]}
+      />
       <h1 className="section__title">Оформлення замовлення</h1>
       <p className="notice">Ми зв'яжемося з вами протягом 15 хвилин для підтвердження замовлення.</p>
       <div className="cart-layout">
@@ -157,14 +166,18 @@ export default function Checkout() {
         </form>
 
         <aside className="summary">
-          <h3>Ваше замовлення</h3>
+          <h2 className="summary__title">Ваше замовлення</h2>
           <ul className="summary__list">
             {valid.map((l) => (
               <li key={`${l.product_id}-${l.size}`}>
-                <span>
-                  {l.product.title}, {l.size} × {l.qty}
-                </span>
-                <span>{formatPrice(l.sum)}</span>
+                <Img src={l.product.main_image_url} alt="" className="summary__img" />
+                <div className="summary__info">
+                  <span className="summary__name">{l.product.title}</span>
+                  <span className="muted small">
+                    Розмір: {l.size}, {l.qty} шт.
+                  </span>
+                </div>
+                <span className="summary__sum">{formatPrice(l.sum)}</span>
               </li>
             ))}
           </ul>

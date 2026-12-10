@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router'
 import { STORE, categoryLabel } from '../config'
 import { useCart } from '../context/CartContext'
 import { useProducts } from '../context/ProductsContext'
+import Breadcrumbs from '../components/Breadcrumbs'
 import Img from '../components/Img'
 import Price from '../components/Price'
 
@@ -106,11 +107,7 @@ function ProductView({ product }) {
 
   return (
     <article className="pdp container">
-      <nav className="pdp__crumbs small">
-        <Link to="/#catalog">Каталог</Link>
-        <span aria-hidden="true">/</span>
-        <span className="muted">{categoryLabel(product.category)}</span>
-      </nav>
+      <Breadcrumbs items={[{ label: 'Каталог', to: '/#catalog' }, { label: categoryLabel(product.category) }]} />
 
       <h1 className="pdp__title">{product.title}</h1>
 
