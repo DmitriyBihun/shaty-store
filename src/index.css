@@ -18,7 +18,7 @@
 }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+/* scroll-behavior: smooth не задаём — плавностью управляет Lenis (lib/smoothScroll.js) */
 body {
   margin: 0;
   background: var(--paper);
@@ -114,8 +114,8 @@ input, textarea { font: inherit; }
 .hero-slide__shade {
   position: absolute; inset: 0;
   background:
-    linear-gradient(180deg, rgba(15,10,6,.38) 0%, transparent 20%),
-    linear-gradient(0deg, rgba(15,10,6,.55) 0%, rgba(15,10,6,.12) 38%, transparent 60%);
+    linear-gradient(180deg, rgba(15,10,6,.24) 0%, transparent 18%),
+    linear-gradient(0deg, rgba(15,10,6,.36) 0%, rgba(15,10,6,.07) 34%, transparent 55%);
 }
 @keyframes hero-reveal { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
 @keyframes hero-zoom { from { transform: scale(1.18); } to { transform: scale(1); } }

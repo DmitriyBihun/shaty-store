@@ -1,6 +1,8 @@
 // Память о страницах в истории браузера: ключ — location.key записи истории.
 // Хранит позицию прокрутки (y) и состояние каталога, чтобы «Назад» из товара
 // возвращал туда же. Лежит в sessionStorage: переживает перезагрузку вкладки.
+import { scrollToY } from './smoothScroll'
+
 const STORAGE_KEY = 'shaty-page-memory-v1'
 
 function load() {
@@ -37,7 +39,7 @@ export const remember = (key, patch) => pages.set(key, { ...pages.get(key), ...p
 // но не дольше 5 с и только пока пользователь сам не начал листать. Возвращает отмену.
 export function restoreScroll(y) {
   const jump = () => {
-    window.scrollTo({ top: y, behavior: 'instant' })
+    scrollToY(y)
     return Math.abs(window.scrollY - y) < 2
   }
   if (jump()) return undefined

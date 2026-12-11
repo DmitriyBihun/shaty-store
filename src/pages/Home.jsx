@@ -8,12 +8,13 @@ import logoUrl from '../assets/new_logo.svg'
 import InfoPoster from '../components/InfoPoster'
 import ProductCard from '../components/ProductCard'
 import { recall, remember } from '../lib/pageMemory'
+import { scrollToEl } from '../lib/smoothScroll'
 
 // Сколько карточек показываем сразу и добавляем по кнопке «Показати ще»
 const PAGE_SIZE = 20
 
 const scrollToId = (id) => {
-  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
+  scrollToEl(document.getElementById(id))
 }
 
 export default function Home() {

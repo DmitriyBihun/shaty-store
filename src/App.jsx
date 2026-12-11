@@ -7,6 +7,7 @@ import Cart from './pages/Cart'
 import Checkout from './pages/Checkout'
 import Product from './pages/Product'
 import { recall, remember, restoreScroll } from './lib/pageMemory'
+import { scrollToY } from './lib/smoothScroll'
 
 // Новая страница открывается сверху, «Назад/Вперёд» — на том месте, где её оставили.
 function useScrollMemory() {
@@ -21,7 +22,7 @@ function useScrollMemory() {
     pathRef.current = pathname
     const y = navigationType === 'POP' ? recall(key)?.y : undefined
     if (y != null) return restoreScroll(y)
-    if (!samePage) window.scrollTo({ top: 0, behavior: 'instant' })
+    if (!samePage) scrollToY(0)
   }, [key, pathname, navigationType])
 
   useEffect(() => {
