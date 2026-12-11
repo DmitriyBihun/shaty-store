@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, Navigate, useLocation, useSearchParams } from 'react-router'
+import { Link, Navigate, useLocation, useNavigationType, useSearchParams } from 'react-router'
 import { CATEGORIES, STORE } from '../config'
 import { useProducts } from '../context/ProductsContext'
 import Img from '../components/Img'
@@ -7,6 +7,7 @@ import HeroSlider from '../components/HeroSlider'
 import logoUrl from '../assets/new_logo.svg'
 import InfoPoster from '../components/InfoPoster'
 import ProductCard from '../components/ProductCard'
+import { recall, remember } from '../lib/pageMemory'
 
 // Сколько карточек показываем сразу и добавляем по кнопке «Показати ще»
 const PAGE_SIZE = 20
@@ -18,14 +19,24 @@ const scrollToId = (id) => {
 export default function Home() {
   const { products, trending, loading, error } = useProducts()
   const [params] = useSearchParams()
-  const { hash } = useLocation()
-  const [category, setCategory] = useState('all')
-  const [query, setQuery] = useState('')
-  const [visible, setVisible] = useState(PAGE_SIZE)
+  const { hash, key } = useLocation()
+  const navigationType = useNavigationType()
+  // При возврате из товара каталог открывается с тем же фильтром, поиском и числом карточек
+  const [saved] = useState(() => recall(key)?.catalog)
+  const [category, setCategory] = useState(saved?.category ?? 'all')
+  const [query, setQuery] = useState(saved?.query ?? '')
+  const [visible, setVisible] = useState(saved?.visible ?? PAGE_SIZE)
 
   useEffect(() => {
-    if (hash) setTimeout(() => scrollToId(hash.slice(1)), 50)
-  }, [hash])
+    remember(key, { catalog: { category, query, visible } })
+  }, [key, category, query, visible])
+
+  useEffect(() => {
+    // «Назад» на /#catalog: позицию уже восстановил App, к якорю не прокручиваем
+    if (!hash || (navigationType === 'POP' && recall(key)?.y != null)) return
+    const timer = setTimeout(() => scrollToId(hash.slice(1)), 50)
+    return () => clearTimeout(timer)
+  }, [hash, key, navigationType])
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()

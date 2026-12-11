@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { useEffect, useRef, useState } from 'react'
+import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { STORE, categoryLabel } from '../config'
 import { useCart } from '../context/CartContext'
 import { useProducts } from '../context/ProductsContext'
@@ -43,15 +43,43 @@ const SIZE_GUIDES = {
 const guideFor = (category) =>
   category === 'hats' ? SIZE_GUIDES.hats : ['pants', 'shorts'].includes(category) ? SIZE_GUIDES.bottoms : SIZE_GUIDES.tops
 
-function Accordion({ title, defaultOpen = false, children }) {
+function Accordion({ title, children }) {
   return (
-    <details className="acc" open={defaultOpen}>
+    <details className="acc">
       <summary className="acc__head">
         <span>{title}</span>
         <span className="acc__icon" aria-hidden="true" />
       </summary>
       <div className="acc__body">{children}</div>
     </details>
+  )
+}
+
+// Описание: первые 5 строк, остальное — по «більше» (кнопка видна, только если текст не влез)
+function Description({ text }) {
+  const ref = useRef(null)
+  const [open, setOpen] = useState(false)
+  const [overflows, setOverflows] = useState(false)
+
+  useEffect(() => {
+    if (open) return
+    const el = ref.current
+    const ro = new ResizeObserver(() => setOverflows(el.scrollHeight > el.clientHeight + 1))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [open])
+
+  return (
+    <div className="pdp__desc">
+      <p ref={ref} className={open ? '' : 'pdp__desc-clamp'}>
+        {text}
+      </p>
+      {overflows && (
+        <button className="pdp__more" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
+          {open ? 'менше' : 'більше'}
+        </button>
+      )}
+    </div>
   )
 }
 
@@ -83,7 +111,9 @@ export default function Product() {
 }
 
 function ProductView({ product }) {
-  const { add } = useCart()
+  const { items, add, setQty: setCartQty } = useCart()
+  const navigate = useNavigate()
+  const { state } = useLocation()
   const photos = product.gallery_urls?.length ? product.gallery_urls : [product.main_image_url]
   const [index, setIndex] = useState(0)
   const [size, setSize] = useState(product.sizes.length === 1 ? product.sizes[0] : null)
@@ -105,34 +135,40 @@ function ProductView({ product }) {
     setTimeout(() => setAdded(false), 2000)
   }
 
+  // Добавляет в корзину и сразу ведёт на оформление. Если позиция уже в корзине — не задваиваем её.
+  const checkoutNow = () => {
+    if (!size) {
+      setSizeError(true)
+      return
+    }
+    const line = items.find((i) => i.product_id === product.id && i.size === size)
+    if (line) setCartQty(product.id, size, Math.max(line.qty, qty))
+    else add(product.id, size, qty)
+    navigate('/checkout')
+  }
+
+  // Пришли из каталога — «Каталог» работает как «Назад» и возвращает на то же место
+  const backToCatalog = (e) => {
+    if (!state?.fromCatalog || e.ctrlKey || e.metaKey || e.shiftKey) return
+    e.preventDefault()
+    navigate(-1)
+  }
+
+  const discount = product.discount_price != null ? Math.round((1 - product.discount_price / product.price) * 100) : 0
+
   return (
     <article className="pdp container">
-      <Breadcrumbs items={[{ label: 'Каталог', to: '/#catalog' }, { label: categoryLabel(product.category) }]} />
+      <Breadcrumbs
+        items={[
+          { label: 'Каталог', to: '/#catalog', onClick: backToCatalog },
+          { label: categoryLabel(product.category) },
+        ]}
+      />
 
       <h1 className="pdp__title">{product.title}</h1>
 
       <div className="pdp__layout">
-        <div className="pdp__gallery">
-          <div
-            className="pdp__main"
-            onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
-            onTouchEnd={(e) => {
-              if (touchX.current == null) return
-              const dx = e.changedTouches[0].clientX - touchX.current
-              if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1)
-              touchX.current = null
-            }}
-          >
-            <Img key={photos[index]} src={photos[index]} alt={`${product.title} — фото ${index + 1}`} className="pdp__img" loading="eager" />
-            {product.discount_price != null && <span className="badge">Знижка</span>}
-            {photos.length > 1 && (
-              <div className="pdp__dots">
-                {photos.map((_, i) => (
-                  <span key={i} className={i === index ? 'active' : ''} />
-                ))}
-              </div>
-            )}
-          </div>
+        <div className={`pdp__gallery ${photos.length > 1 ? '' : 'pdp__gallery--single'}`}>
           {photos.length > 1 && (
             <div className="pdp__thumbs">
               {photos.map((src, i) => (
@@ -147,15 +183,42 @@ function ProductView({ product }) {
               ))}
             </div>
           )}
+          <div
+            className="pdp__main"
+            onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
+            onTouchEnd={(e) => {
+              if (touchX.current == null) return
+              const dx = e.changedTouches[0].clientX - touchX.current
+              if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1)
+              touchX.current = null
+            }}
+          >
+            <Img key={photos[index]} src={photos[index]} alt={`${product.title} — фото ${index + 1}`} className="pdp__img" loading="eager" />
+            {photos.length > 1 && (
+              <div className="pdp__dots">
+                {photos.map((_, i) => (
+                  <span key={i} className={i === index ? 'active' : ''} />
+                ))}
+              </div>
+            )}
+          </div>
         </div>
 
         <div className="pdp__info">
-          <div className="pdp__row pdp__price">
+          <div className="pdp__price">
             <Price product={product} large />
+            {discount > 0 && <span className="pdp__discount">−{discount}%</span>}
           </div>
 
-          <div className="pdp__row pdp__sizes">
-            <span className="pdp__label">Розмір:</span>
+          {product.description && (
+            <section className="pdp__block">
+              <h2 className="pdp__label">Опис</h2>
+              <Description text={product.description} />
+            </section>
+          )}
+
+          <section className="pdp__block">
+            <h2 className="pdp__label">Розмір</h2>
             <div className="pdp__size-list" role="radiogroup" aria-label="Розмір">
               {product.sizes.map((s) => (
                 <button
@@ -172,28 +235,36 @@ function ProductView({ product }) {
                 </button>
               ))}
             </div>
-          </div>
-          {sizeError && <span className="error small pdp__error">Оберіть розмір</span>}
+            {sizeError && (
+              <span className="error small" role="alert">
+                Оберіть розмір
+              </span>
+            )}
+          </section>
 
-          <div className="pdp__buy">
+          <section className="pdp__block">
+            <h2 className="pdp__label">Кількість</h2>
             <div className="pdp__qty">
               <button onClick={() => setQty((q) => Math.max(1, q - 1))} disabled={qty <= 1} aria-label="Менше">
                 −
               </button>
-              <span aria-live="polite">{String(qty).padStart(2, '0')}</span>
-              <button onClick={() => setQty((q) => Math.min(99, q + 1))} aria-label="Більше">
+              <span aria-live="polite">{qty}</span>
+              <button onClick={() => setQty((q) => Math.min(99, q + 1))} disabled={qty >= 99} aria-label="Більше">
                 +
               </button>
             </div>
+          </section>
+
+          <div className="pdp__buy">
             <button className="btn pdp__add" onClick={addToCart}>
-              {added ? '✓ Додано до кошика' : 'До кошика'}
+              {added ? '✓ Додано' : 'До кошика'}
+            </button>
+            <button className="btn" onClick={checkoutNow}>
+              Оформити
             </button>
           </div>
 
           <div className="pdp__accs">
-            <Accordion title="Опис" defaultOpen>
-              <p>{product.description}</p>
-            </Accordion>
             <Accordion title="Доставка та повернення">
               <ul>
                 {STORE.delivery.map((d) => (

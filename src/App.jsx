@@ -1,17 +1,41 @@
-import { useEffect } from 'react'
-import { Routes, Route, useLocation } from 'react-router'
+import { useEffect, useLayoutEffect, useRef } from 'react'
+import { Routes, Route, useLocation, useNavigationType } from 'react-router'
 import Header from './components/Header'
 import Footer from './components/Footer'
 import Home from './pages/Home'
 import Cart from './pages/Cart'
 import Checkout from './pages/Checkout'
 import Product from './pages/Product'
+import { recall, remember, restoreScroll } from './lib/pageMemory'
+
+// Новая страница открывается сверху, «Назад/Вперёд» — на том месте, где её оставили.
+function useScrollMemory() {
+  const { key, pathname } = useLocation()
+  const navigationType = useNavigationType()
+  const keyRef = useRef(key)
+  const pathRef = useRef(null)
+
+  useLayoutEffect(() => {
+    const samePage = pathRef.current === pathname
+    keyRef.current = key
+    pathRef.current = pathname
+    const y = navigationType === 'POP' ? recall(key)?.y : undefined
+    if (y != null) return restoreScroll(y)
+    if (!samePage) window.scrollTo({ top: 0, behavior: 'instant' })
+  }, [key, pathname, navigationType])
+
+  useEffect(() => {
+    const save = () => remember(keyRef.current, { y: window.scrollY })
+    // click и popstate — чтобы записать точную позицию прямо перед переходом:
+    // событие scroll приходит с задержкой до кадра
+    const events = ['scroll', 'click', 'popstate']
+    events.forEach((e) => window.addEventListener(e, save, { capture: true, passive: true }))
+    return () => events.forEach((e) => window.removeEventListener(e, save, { capture: true }))
+  }, [])
+}
 
 export default function App() {
-  const { pathname } = useLocation()
-  useEffect(() => {
-    window.scrollTo(0, 0)
-  }, [pathname])
+  useScrollMemory()
 
   return (
     <>

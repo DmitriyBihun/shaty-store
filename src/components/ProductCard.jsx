@@ -2,9 +2,10 @@ import { Link } from 'react-router'
 import Img from './Img'
 import Price from './Price'
 
+// state.fromCatalog — чтобы крошка «Каталог» на странице товара вернула на то же место
 export default function ProductCard({ product }) {
   return (
-    <Link className="card" to={`/product/${product.id}`}>
+    <Link className="card" to={`/product/${product.id}`} state={{ fromCatalog: true }}>
       <div className="card__media">
         <Img src={product.main_image_url} alt={product.title} className="card__img" />
         {product.discount_price != null && <span className="badge">Знижка</span>}
