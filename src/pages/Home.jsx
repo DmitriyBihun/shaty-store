@@ -4,8 +4,8 @@ import { CATEGORIES, STORE } from '../config'
 import { useProducts } from '../context/ProductsContext'
 import Img from '../components/Img'
 import HeroSlider from '../components/HeroSlider'
-import logoUrl from '../assets/new_logo.svg'
 import InfoPoster from '../components/InfoPoster'
+import Logo from '../components/Logo'
 import ProductCard from '../components/ProductCard'
 import { recall, remember } from '../lib/pageMemory'
 import { scrollToEl } from '../lib/smoothScroll'
@@ -61,10 +61,10 @@ export default function Home() {
 
       {/* ABOUT */}
       <section className="about container" id="about" aria-label="Про магазин">
-        <img src={logoUrl} alt="Shaty.Store" className="about__logo" width="130" height="35" />
+        <Logo className="about__logo" />
         <div className="about__text">
           <p>
-            Shaty.Store народився з любові до одягу та віри в те, що стиль великих брендів має бути доступним кожному.
+            Svyta народився з любові до одягу та віри в те, що стиль великих брендів має бути доступним кожному.
             Ми відбираємо речі, які самі хочемо носити: якісні тканини, сучасні силуети й деталі, що роблять образ
             завершеним.
           </p>

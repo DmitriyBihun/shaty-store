@@ -1,4 +1,11 @@
-/* Shaty.Store — черновой стиль. Цвета/шрифты — заглушки до брендбука заказчика. */
+/* Svyta — черновой стиль. Цвета/шрифты — заглушки до брендбука заказчика. */
+/* Hugos — только для логотипа (DEMO-версия: бесплатна лишь для личного использования,
+   для магазина нужна коммерческая лицензия) */
+@font-face {
+  font-family: 'Hugos';
+  src: url('./assets/fonts/HugosDEMO-Regular.ttf') format('truetype');
+  font-weight: 400; font-style: normal; font-display: block;
+}
 :root {
   --ink: #141414;
   --paper: #f5f2ed;
@@ -60,15 +67,10 @@ input, textarea { font: inherit; }
 .btn--outline:hover { background: var(--ink); color: var(--paper); }
 .btn--block { width: 100%; }
 
-/* Logo — маска new_logo.svg (130×35), цвет = currentColor */
-.logo { display: inline-flex; align-items: center; color: var(--ink); }
-.logo__img {
-  display: block; height: 26px; aspect-ratio: 130 / 35; background: currentColor;
-  mask-repeat: no-repeat; mask-position: left center; mask-size: contain;
-  -webkit-mask-repeat: no-repeat; -webkit-mask-position: left center; -webkit-mask-size: contain;
-}
+/* Logo — слово «svyta» шрифтом Hugos, цвет = currentColor, размер = font-size */
+.logo { display: inline-flex; align-items: center; color: var(--ink); font-size: 30px; }
+.logo__word { display: block; font-family: 'Hugos', var(--font-head); font-weight: 400; font-size: 1em; line-height: 1; letter-spacing: 0; white-space: nowrap; }
 .logo--light { color: #fff; }
-.footer .logo__img { height: 26px; }
 
 /* Header: лого · декоративные линии · «Кошик» */
 .header {
@@ -197,7 +199,7 @@ input, textarea { font: inherit; }
   display: grid; grid-template-columns: 1fr minmax(0, 460px); gap: 48px; align-items: start;
   padding-block: 88px 24px;
 }
-.about__logo { width: clamp(150px, 16vw, 210px); height: auto; }
+.about .about__logo { font-size: clamp(56px, 6vw, 80px); align-self: start; justify-self: start; }
 .about__text { display: grid; gap: 14px; }
 .about__text p { margin: 0; font-size: 17px; font-weight: 500; line-height: 1.4; letter-spacing: -0.01em; }
 .about__text p + p { color: #4a4540; }
@@ -312,9 +314,8 @@ input, textarea { font: inherit; }
 a.poster__note { transition: background .2s, color .2s, border-color .2s; }
 a.poster__group:hover .poster__word, a.poster__group:focus-visible .poster__word,
 a.poster__note:hover, a.poster__note:focus-visible { background: var(--accent); border-color: transparent; color: #fff; }
-.poster__logo { display: grid; place-items: center; background: var(--accent); border-color: transparent; }
-.poster__logo .logo { width: 74%; }
-.poster__logo .logo__img { width: 100%; height: auto; }
+.poster__logo { display: grid; place-items: center; background: var(--accent); border-color: transparent; container-type: inline-size; }
+.poster__logo .logo { font-size: 30cqi; }
 
 /* Footer */
 .footer { background: var(--ink); color: var(--paper); }
@@ -489,8 +490,7 @@ a.cart-item__title:hover { text-decoration: underline; }
 @media (max-width: 640px) {
   :root { --header-h: 54px; }
   .header__inner { gap: 8px; }
-  .logo__img { height: 20px; }
-  .footer .logo__img { height: 22px; }
+  .logo { font-size: 24px; }
   .header__decor { width: 64px; }
   .cart-link { font-size: 13px; }
   .hero-slide__img { object-position: 38% 30%; }

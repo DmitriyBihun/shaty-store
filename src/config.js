@@ -4,7 +4,7 @@ import heroImg3 from './assets/heroImg_3.jpg'
 
 // Данные заказчика (SPEC.md, раздел 13). Поддомен — пока заглушка.
 export const STORE = {
-  name: 'Shaty.Store',
+  name: 'Svyta',
   slogan: 'Стиль великих брендів — з доставкою по всій Україні',
   phone: '+38 012 345 67 89',
   phoneHref: 'tel:+380123456789',

@@ -23,7 +23,7 @@ export default function Header() {
   return (
     <header className={`header ${overHero ? 'header--over' : ''}`}>
       <div className="container header__inner">
-        <Link to="/" className="header__logo" aria-label="Shaty.Store — на головну">
+        <Link to="/" className="header__logo" aria-label="Svyta — на головну">
           <Logo light={overHero} />
         </Link>
         <span className="header__decor" aria-hidden="true" />

@@ -1,16 +1,11 @@
-import logoUrl from '../assets/new_logo.svg'
-
-// Логотип Shaty.Store (src/assets/new_logo.svg). Рисуется маской, чтобы цвет
-// брался из currentColor и менялся вместе с темой хедера/футера.
-export default function Logo({ light = false }) {
+// Логотип Svyta — слово «svyta» шрифтом Hugos (src/assets/fonts, подключён в index.css
+// только для логотипа). Цвет — currentColor, размер задаёт font-size родителя/модификатора.
+export default function Logo({ light = false, className = '' }) {
   return (
-    <span className={`logo ${light ? 'logo--light' : ''}`}>
-      <span
-        className="logo__img"
-        role="img"
-        aria-label="Shaty.Store"
-        style={{ maskImage: `url("${logoUrl}")`, WebkitMaskImage: `url("${logoUrl}")` }}
-      />
+    <span className={`logo ${light ? 'logo--light' : ''} ${className}`} role="img" aria-label="Svyta">
+      <span className="logo__word" aria-hidden="true">
+        svyta
+      </span>
     </span>
   )
 }
